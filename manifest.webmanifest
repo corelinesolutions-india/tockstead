@@ -4,8 +4,8 @@
   "description": "Free zero-drift practice metronome and chromatic instrument tuner. Works offline.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#F58220",
-  "theme_color": "#F58220",
+  "background_color": "#1B1916",
+  "theme_color": "#1B1916",
   "icons": [
     {
       "src": "/favicon.svg",

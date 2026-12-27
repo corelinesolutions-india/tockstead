@@ -1,4 +1,4 @@
-const CACHE = "tockstead-v2-20261227";
+const CACHE = "tockstead-v3-20261227";
 const ASSETS = [
   "/",
   "/subdivision-metronome",

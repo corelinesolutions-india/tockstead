@@ -6,7 +6,7 @@
   <title>Subdivision Metronome — Eighths, Triplets & Sixteenths | Tockstead</title>
   <meta name="description" content="Practice eighth notes, triplets, and sixteenth-note subdivisions with an independent subdivision volume fader and zero-drift Web Audio timing.">
   <meta name="google-site-verification" content="tOJptyvaE9GlFDanRX7YAf15_Y9Ti-y9KfUM5iKymT0">
-  <meta name="theme-color" content="#F58220">
+  <meta name="theme-color" content="#1B1916">
   <link rel="canonical" href="https://tockstead.vercel.app/subdivision-metronome">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -25,17 +25,22 @@
   <meta name="twitter:title" content="Subdivision Metronome — Eighths, Triplets & Sixteenths | Tockstead">
   <meta name="twitter:description" content="Practice eighth notes, triplets, and sixteenth-note subdivisions with an independent subdivision volume fader and zero-drift Web Audio timing.">
   <meta name="twitter:image" content="https://tockstead.vercel.app/og.jpg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tockstead Subdivision Metronome","url":"https://tockstead.vercel.app/subdivision-metronome","applicationCategory":"MusicApplication","operatingSystem":"Any"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tockstead","item":"https://tockstead.vercel.app/"},{"@type":"ListItem","position":2,"name":"Subdivision Metronome","item":"https://tockstead.vercel.app/subdivision-metronome"}]},{"@type":"WebApplication","name":"Tockstead Subdivision Metronome","url":"https://tockstead.vercel.app/subdivision-metronome","applicationCategory":"MusicApplication","operatingSystem":"Any"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What subdivisions can I practice here?","acceptedAnswer":{"@type":"Answer","text":"You can switch between quarter notes (None), eighth notes (2 per beat), triplets (3 per beat), and sixteenth notes (4 per beat), with an independent subdivision volume fader."}},{"@type":"Question","name":"How does compound time like 6/8 work?","acceptedAnswer":{"@type":"Answer","text":"Compound metres (6/8, 9/8, and 12/8) pulse on the dotted quarter note with three eighth-note subdivisions per beat."}}]}]}</script>
 </head>
 <body data-page="subdivision" data-bpm="92" data-metre="4/4" data-subdivision="sixteenth">
   <a class="skip-link" href="#main">Skip to tool</a>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" fill="#24130A"/>
-    <line x1="32" y1="54" x2="46" y2="10" stroke="#F58220" stroke-width="5" stroke-linecap="square"/>
-    <polygon points="31,20 49,26 46,37 26,31" fill="#FFC285"/>
-    <circle cx="32" cy="53" r="6" fill="#F58220"/>
+    <rect width="64" height="64" rx="12" fill="#1B1916" stroke="#3D3731" stroke-width="2"/>
+    <rect x="14" y="9" width="36" height="42" rx="4" fill="#2A2520"/>
+    <g transform="rotate(14 32 49)">
+      <polygon points="29.5,49 34.5,49 33.5,12 30.5,12" fill="#B9B3AA"/>
+      <polygon points="23,21 41,21 43,34 21,34" fill="#C9A15B"/>
+      <line x1="23" y1="27.5" x2="41" y2="27.5" stroke="#1B1916" stroke-width="2"/>
+    </g>
+    <circle cx="32" cy="49" r="5.5" fill="#F58220"/>
+    <circle cx="32" cy="49" r="2" fill="#1B1916"/>
   </svg><span>Tockstead</span></a>
       <nav class="nav-desktop" aria-label="Primary"><a href="/">Metronome</a><a href="/guitar-tuner">Tuner</a><a href="/speed-trainer" aria-current="page">Practice</a><a href="/#songs">My songs</a></nav>
       <button type="button" id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
@@ -54,7 +59,7 @@
             <h1 class="page-title">Subdivision metronome</h1>
             <p class="page-sub">Lock in eighths, triplets, or sixteenths with a separate subdivision volume control.</p>
 
-            <div class="tempo-row">
+            <div class="tempo-well well">
               <button type="button" id="tempo-btn" class="tempo-btn" aria-label="Tempo in beats per minute, click to type a number">92</button>
               <input type="number" id="tempo-input" class="tempo-input" min="20" max="300" inputmode="numeric" aria-label="Type tempo from 20 to 300 BPM" hidden>
               <div class="tempo-unit-col">
@@ -63,51 +68,169 @@
               </div>
             </div>
 
-            <div class="tempo-controls">
-              <button type="button" id="bpm-dec" class="btn btn-step" aria-label="Decrease tempo by 1 BPM">−</button>
-              <button type="button" id="bpm-inc" class="btn btn-step" aria-label="Increase tempo by 1 BPM">+</button>
-              <button type="button" id="tap-btn" class="btn">Tap tempo</button>
-            </div>
-
             
 
-            <div class="play-row">
-              <button type="button" id="play-btn" class="play-btn" aria-pressed="false">
-                <span id="play-label">Play</span>
-              </button>
-              <span class="play-hint">Space bar · Up/Down arrows · T to tap</span>
-              <span id="play-status" class="live-status-pill" aria-live="polite" hidden></span>
+            <div class="mobile-transport">
+              <div class="tempo-controls">
+                <button type="button" id="bpm-dec" class="btn btn-step" aria-label="Decrease tempo by 1 BPM">−</button>
+                <button type="button" id="bpm-inc" class="btn btn-step" aria-label="Increase tempo by 1 BPM">+</button>
+                <button type="button" id="tap-btn" class="btn">Tap tempo</button>
+              </div>
+
+              <div class="play-row">
+                <button type="button" id="play-btn" class="play-btn" aria-pressed="false">
+                  <svg class="icon-play" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6,4 20,12 6,20"/></svg>
+                  <svg class="icon-stop" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+                  <span id="play-label">Play</span>
+                </button>
+                <span class="play-hint">Space bar · Up/Down arrows · T to tap</span>
+                <span id="play-status" class="live-status-pill" aria-live="polite" hidden></span>
+              </div>
             </div>
           </div>
 
           <div class="rod-stage">
     <svg id="rod-svg" class="rod-svg" viewBox="0 0 400 360" aria-label="Metronome pendulum and sliding tempo weight">
-      <!-- Fixed tempo scale marks on tangerine field -->
-      <line x1="200" y1="42" x2="200" y2="320" stroke="#4A2410" stroke-width="2" stroke-dasharray="4 6" opacity="0.5"/>
-      <text x="272" y="64" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">20 Grave</text>
-      <text x="272" y="118" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">60 Larghetto</text>
-      <text x="272" y="176" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">120 Allegro</text>
-      <text x="272" y="232" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">200 Presto</text>
-      <text x="272" y="274" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">300</text>
+      <defs>
+        <linearGradient id="plate-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#221E1A"/>
+          <stop offset="12%" stop-color="#2A2520"/>
+          <stop offset="92%" stop-color="#27221D"/>
+          <stop offset="100%" stop-color="#1E1A16"/>
+        </linearGradient>
+        <linearGradient id="steel-rod" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#6E6860"/>
+          <stop offset="45%" stop-color="#E3DDD4"/>
+          <stop offset="100%" stop-color="#6E6860"/>
+        </linearGradient>
+        <linearGradient id="brass-bob" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#E8C98A"/>
+          <stop offset="52%" stop-color="#C9A15B"/>
+          <stop offset="100%" stop-color="#8A6A32"/>
+        </linearGradient>
+        <radialGradient id="pivot-steel" cx="35%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#E8E2D9"/>
+          <stop offset="55%" stop-color="#9E978D"/>
+          <stop offset="100%" stop-color="#4A453F"/>
+        </radialGradient>
+        <linearGradient id="base-housing" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#35302B"/>
+          <stop offset="100%" stop-color="#1E1B18"/>
+        </linearGradient>
+        <filter id="bob-shadow" x="-25%" y="-25%" width="150%" height="160%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.55"/>
+        </filter>
+      </defs>
 
-      <!-- Swinging rod arm -->
+      <!-- Faint swing arc trail under rod tip -->
+      <path d="M 88 52 A 288 288 0 0 1 312 52" fill="none" stroke="#8F857A" stroke-width="1.25" stroke-dasharray="3 5" opacity="0.25"/>
+
+      <!-- Recessed engraved tempo scale plate -->
+      <rect x="112" y="18" width="176" height="300" rx="10" fill="url(#plate-grad)" stroke="#0E0C0A" stroke-width="1.5"/>
+      <rect x="113.5" y="19.5" width="173" height="297" rx="9" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="1.5"/>
+      <line x1="128" y1="317" x2="272" y2="317" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1"/>
+      <!-- Centre recessed rod channel -->
+      <rect x="195" y="34" width="10" height="264" rx="5" fill="#100E0C" opacity="0.78"/>
+      <!-- Corner plate rivets -->
+      <circle cx="121" cy="27" r="2.2" fill="#5A534B"/>
+      <circle cx="279" cy="27" r="2.2" fill="#5A534B"/>
+      <circle cx="121" cy="308" r="2.2" fill="#5A534B"/>
+      <circle cx="279" cy="308" r="2.2" fill="#5A534B"/>
+
+      <!-- Engraved graduations & numbers -->
+      <line x1="177" y1="86.0" x2="186" y2="86.0" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="86.0" x2="223" y2="86.0" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="126.4" x2="186" y2="126.4" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="126.4" x2="223" y2="126.4" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="153.0" x2="186" y2="153.0" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="153.0" x2="223" y2="153.0" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="172.9" x2="186" y2="172.9" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="172.9" x2="223" y2="172.9" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="188.7" x2="186" y2="188.7" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="188.7" x2="223" y2="188.7" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="203.1" x2="186" y2="203.1" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="203.1" x2="223" y2="203.1" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="216.3" x2="186" y2="216.3" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="216.3" x2="223" y2="216.3" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="229.4" x2="186" y2="229.4" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="229.4" x2="223" y2="229.4" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="243.5" x2="186" y2="243.5" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="243.5" x2="223" y2="243.5" stroke="#8F857A" stroke-width="1"/>
+      <line x1="177" y1="259.7" x2="186" y2="259.7" stroke="#8F857A" stroke-width="1"/>
+      <line x1="214" y1="259.7" x2="223" y2="259.7" stroke="#8F857A" stroke-width="1"/>
+      <line x1="168" y1="54.0" x2="186" y2="54.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="54.0" x2="232" y2="54.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="58.0" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">20</text>
+      <line x1="168" y1="108.8" x2="186" y2="108.8" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="108.8" x2="232" y2="108.8" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="112.8" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">40</text>
+      <line x1="168" y1="140.8" x2="186" y2="140.8" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="140.8" x2="232" y2="140.8" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="144.8" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">60</text>
+      <line x1="168" y1="163.6" x2="186" y2="163.6" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="163.6" x2="232" y2="163.6" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="167.6" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">80</text>
+      <line x1="168" y1="181.2" x2="186" y2="181.2" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="181.2" x2="232" y2="181.2" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="185.2" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">100</text>
+      <line x1="168" y1="195.6" x2="186" y2="195.6" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="195.6" x2="232" y2="195.6" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="199.6" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">120</text>
+      <line x1="168" y1="210.0" x2="186" y2="210.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="210.0" x2="232" y2="210.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="214.0" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">144</text>
+      <line x1="168" y1="222.2" x2="186" y2="222.2" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="222.2" x2="232" y2="222.2" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="226.2" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">168</text>
+      <line x1="168" y1="236.0" x2="186" y2="236.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="236.0" x2="232" y2="236.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="240.0" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">200</text>
+      <line x1="168" y1="250.4" x2="186" y2="250.4" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="250.4" x2="232" y2="250.4" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="254.4" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">240</text>
+      <line x1="168" y1="268.0" x2="186" y2="268.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <line x1="214" y1="268.0" x2="232" y2="268.0" stroke="#D9CFC2" stroke-width="1.5"/>
+      <text x="278" y="272.0" text-anchor="end" fill="#D9CFC2" font-size="12" font-weight="600" font-family="Instrument Sans, sans-serif">300</text>
+      <text x="120" y="89.5" text-anchor="start" fill="#8F857A" font-size="11" font-weight="500" font-family="Instrument Sans, sans-serif">Grave</text>
+      <text x="120" y="129.9" text-anchor="start" fill="#8F857A" font-size="11" font-weight="500" font-family="Instrument Sans, sans-serif">Largo</text>
+      <text x="120" y="199.1" text-anchor="start" fill="#8F857A" font-size="11" font-weight="500" font-family="Instrument Sans, sans-serif">Allegro</text>
+      <text x="120" y="232.9" text-anchor="start" fill="#8F857A" font-size="11" font-weight="500" font-family="Instrument Sans, sans-serif">Presto</text>
+
+      <!-- Swinging tapered steel rod & machined brass weight -->
       <g id="rod-arm" class="rod-arm" transform="rotate(0 200 320)">
-        <line x1="200" y1="320" x2="200" y2="30" stroke="#24130A" stroke-width="8" stroke-linecap="square"/>
-        <!-- Draggable trapezoidal weight with 44px+ hit target -->
-        <g id="weight-handle" class="weight-handle" transform="translate(200, 170)"
+        <polygon points="196.5,320 203.5,320 202.5,32 197.5,32" fill="url(#steel-rod)"/>
+        <circle cx="200" cy="32" r="2.5" fill="#E3DDD4"/>
+
+        <!-- Draggable brass weight (transparent hit rect stays >=44px on mobile) -->
+        <g id="weight-handle" class="weight-handle" transform="translate(200, 174.6)"
            role="slider" tabindex="0" aria-label="Tempo weight slider"
            aria-orientation="vertical" aria-valuemin="20" aria-valuemax="300"
            aria-valuenow="92" aria-valuetext="92 beats per minute">
           <rect x="-80" y="-70" width="160" height="140" fill="transparent" pointer-events="all"/>
-          <polygon points="-24,-18 24,-18 32,18 -32,18" fill="#24130A"/>
-          <rect x="-14" y="-3" width="28" height="6" fill="#FFC285"/>
+          <g filter="url(#bob-shadow)">
+            <path d="M -25,-20 L 25,-20 Q 28,-20 29,-16 L 32,15 Q 32,20 27,20 L -27,20 Q -32,20 -32,15 L -29,-16 Q -28,-20 -25,-20 Z"
+                  fill="url(#brass-bob)" stroke="#5E461F" stroke-width="1"/>
+            <!-- Grip grooves -->
+            <line x1="-22" y1="-11" x2="22" y2="-11" stroke="#8A6A32" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="-24" y1="8" x2="24" y2="8" stroke="#8A6A32" stroke-width="1.5" stroke-linecap="round"/>
+            <line x1="-25" y1="14" x2="25" y2="14" stroke="#8A6A32" stroke-width="1.5" stroke-linecap="round"/>
+            <!-- Centre index line aligning with engraved tempo tick -->
+            <line x1="-31" y1="0" x2="31" y2="0" stroke="#1B1916" stroke-width="2.2"/>
+            <polygon points="-32,0 -27,-3 -27,3" fill="#F58220"/>
+            <polygon points="32,0 27,-3 27,3" fill="#F58220"/>
+          </g>
         </g>
       </g>
 
-      <!-- Base & Pivot -->
-      <rect x="120" y="328" width="160" height="10" fill="#24130A"/>
-      <circle cx="200" cy="320" r="14" fill="#24130A"/>
-      <circle cx="200" cy="320" r="5" fill="#FFC285"/>
+      <!-- Escapement housing & pivot base -->
+      <path d="M 136 318 L 264 318 L 274 338 L 126 338 Z" fill="url(#base-housing)" stroke="#0E0C0A" stroke-width="1.5"/>
+      <line x1="138" y1="319.5" x2="262" y2="319.5" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1"/>
+      <rect x="116" y="338" width="168" height="7" rx="3" fill="#100E0C" stroke="#3D3731" stroke-width="1"/>
+      <circle cx="144" cy="329" r="3" fill="#5A534B"/>
+      <circle cx="256" cy="329" r="3" fill="#5A534B"/>
+      <!-- Machined pivot screw with slot -->
+      <circle cx="200" cy="320" r="11" fill="url(#pivot-steel)" stroke="#0E0C0A" stroke-width="1.5"/>
+      <line x1="193" y1="317" x2="207" y2="323" stroke="#2A2520" stroke-width="2" stroke-linecap="round"/>
     </svg>
     <p class="rod-caption">Drag weight up for slower, down for faster</p>
   </div>
@@ -122,7 +245,7 @@
     </section>
 
     <!-- White Settings Surface -->
-    <section class="surface-white settings-bar" aria-label="Metronome settings">
+    <section class="settings-bar" aria-label="Metronome settings">
       <div class="container">
         <div id="restore-notice" class="inline-status is-ok" hidden>
           <span>Restored your last practice tempo.</span>
@@ -147,12 +270,18 @@
           </div>
           <div class="field">
             <label for="sub-select">Subdivide</label>
-            <select id="sub-select">
+            <select id="sub-select" class="sr-only-select">
               <option value="none">None</option>
               <option value="eighth">Eighths</option>
               <option value="triplet">Triplets</option>
               <option value="sixteenth">Sixteenths</option>
             </select>
+            <div class="seg-group" data-for="sub-select" role="group" aria-label="Subdivision">
+              <button type="button" class="seg-key" data-value="none" aria-pressed="true">None</button>
+              <button type="button" class="seg-key" data-value="eighth" aria-pressed="false">Eighths</button>
+              <button type="button" class="seg-key" data-value="triplet" aria-pressed="false">Triplets</button>
+              <button type="button" class="seg-key" data-value="sixteenth" aria-pressed="false">Sixteenths</button>
+            </div>
           </div>
           
           
@@ -163,12 +292,18 @@
           
           <div class="field">
             <label for="sound-select">Sound</label>
-            <select id="sound-select">
+            <select id="sound-select" class="sr-only-select">
               <option value="wood">Wood</option>
               <option value="click">Click</option>
               <option value="beep">Beep</option>
               <option value="low">Low drum</option>
             </select>
+            <div class="seg-group" data-for="sound-select" role="group" aria-label="Click sound">
+              <button type="button" class="seg-key" data-value="wood" aria-pressed="true">Wood</button>
+              <button type="button" class="seg-key" data-value="click" aria-pressed="false">Click</button>
+              <button type="button" class="seg-key" data-value="beep" aria-pressed="false">Beep</button>
+              <button type="button" class="seg-key" data-value="low" aria-pressed="false">Low drum</button>
+            </div>
           </div>
           <div class="field">
             <label for="vol-range">Volume</label>
@@ -223,19 +358,26 @@
     
 
     
-      <section class="surface-white section-band">
+      <section class="section-band">
         <div class="container prose">
           <h2>How to practice subdivisions cleanly</h2>
           <p>Start with the subdivision volume around 70% while learning a tricky rhythmic figure, then gradually lower the inner clicks until only the quarter-note pulse remains. Keeping the subdivision lower in pitch than the main pulse makes it easy to hear whether you are rushing the inner notes.</p>
           <p>For compound time such as <strong>6/8</strong> or <strong>12/8</strong>, switch Beats to 6/8 (dotted quarter) so the pendulum swings on the two big beats while triplets subdivide each dotted quarter into three eighths.</p>
           <div class="related-links">
-            <a class="btn" href="/polyrhythm-metronome">Polyrhythm metronome</a>
-            <a class="btn" href="/speed-trainer">Speed trainer</a>
-            <a class="btn" href="/">Main metronome</a>
+            <a class="btn" href="/polyrhythm-metronome"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Polyrhythm metronome</a>
+            <a class="btn" href="/speed-trainer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Speed trainer</a>
+            <a class="btn" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Main metronome</a>
           </div>
         </div>
       </section>
-  </div></main>
+  </div><section class="section-band" aria-label="Frequently asked questions">
+    <div class="container prose">
+      <h2>Quick answers</h2>
+      <dl class="faq-list">
+        <div class="faq-item"><dt>What subdivisions can I practice here?</dt><dd>You can switch between quarter notes (None), eighth notes (2 per beat), triplets (3 per beat), and sixteenth notes (4 per beat), with an independent subdivision volume fader.</dd></div><div class="faq-item"><dt>How does compound time like 6/8 work?</dt><dd>Compound metres (6/8, 9/8, and 12/8) pulse on the dotted quarter note with three eighth-note subdivisions per beat.</dd></div>
+      </dl>
+    </div>
+  </section></main>
 
   <footer class="site-footer">
     <div class="container">

@@ -6,7 +6,7 @@
   <title>Online Ukulele Tuner — High G, Low G & Baritone | Tockstead</title>
   <meta name="description" content="Free ukulele tuner with microphone pitch needle and playable reference tones for Standard High G (G4 C4 E4 A4), Low G, and Baritone.">
   <meta name="google-site-verification" content="tOJptyvaE9GlFDanRX7YAf15_Y9Ti-y9KfUM5iKymT0">
-  <meta name="theme-color" content="#F58220">
+  <meta name="theme-color" content="#1B1916">
   <link rel="canonical" href="https://tockstead.vercel.app/ukulele-tuner">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -25,17 +25,22 @@
   <meta name="twitter:title" content="Online Ukulele Tuner — High G, Low G & Baritone | Tockstead">
   <meta name="twitter:description" content="Free ukulele tuner with microphone pitch needle and playable reference tones for Standard High G (G4 C4 E4 A4), Low G, and Baritone.">
   <meta name="twitter:image" content="https://tockstead.vercel.app/og.jpg">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tockstead Ukulele Tuner","url":"https://tockstead.vercel.app/ukulele-tuner","applicationCategory":"MusicApplication","operatingSystem":"Any"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Tockstead","item":"https://tockstead.vercel.app/"},{"@type":"ListItem","position":2,"name":"Online Ukulele Tuner","item":"https://tockstead.vercel.app/ukulele-tuner"}]},{"@type":"WebApplication","name":"Tockstead Ukulele Tuner","url":"https://tockstead.vercel.app/ukulele-tuner","applicationCategory":"MusicApplication","operatingSystem":"Any"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What are standard High G ukulele frequencies?","acceptedAnswer":{"@type":"Answer","text":"Standard re-entrant High G tuning is G4 (392.0 Hz), C4 (261.6 Hz), E4 (329.6 Hz), and A4 (440.0 Hz). Low G and Baritone presets are also built in."}}]}]}</script>
 </head>
 <body data-page="tuner" data-instrument="ukulele">
   <a class="skip-link" href="#main">Skip to tool</a>
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-    <rect width="64" height="64" fill="#24130A"/>
-    <line x1="32" y1="54" x2="46" y2="10" stroke="#F58220" stroke-width="5" stroke-linecap="square"/>
-    <polygon points="31,20 49,26 46,37 26,31" fill="#FFC285"/>
-    <circle cx="32" cy="53" r="6" fill="#F58220"/>
+    <rect width="64" height="64" rx="12" fill="#1B1916" stroke="#3D3731" stroke-width="2"/>
+    <rect x="14" y="9" width="36" height="42" rx="4" fill="#2A2520"/>
+    <g transform="rotate(14 32 49)">
+      <polygon points="29.5,49 34.5,49 33.5,12 30.5,12" fill="#B9B3AA"/>
+      <polygon points="23,21 41,21 43,34 21,34" fill="#C9A15B"/>
+      <line x1="23" y1="27.5" x2="41" y2="27.5" stroke="#1B1916" stroke-width="2"/>
+    </g>
+    <circle cx="32" cy="49" r="5.5" fill="#F58220"/>
+    <circle cx="32" cy="49" r="2" fill="#1B1916"/>
   </svg><span>Tockstead</span></a>
       <nav class="nav-desktop" aria-label="Primary"><a href="/">Metronome</a><a href="/guitar-tuner" aria-current="page">Tuner</a><a href="/speed-trainer">Practice</a><a href="/#songs">My songs</a></nav>
       <button type="button" id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
@@ -58,12 +63,13 @@
             <h1 class="page-title">Ukulele tuner</h1>
             <p class="page-sub">Switch between High G (re-entrant), Low G, and Baritone tuning with live mic needle and ear reference notes.</p>
 
-            <div class="tuner-readout" aria-live="polite">
-              <span id="tuner-note" class="tuner-note">--</span>
-              <span id="tuner-hz" class="tuner-hz">Play a string</span>
+            <div class="readout-well well">
+              <div class="tuner-readout" aria-live="polite">
+                <span id="tuner-note" class="tuner-note is-ghost">G4</span>
+                <span id="tuner-hz" class="tuner-hz">Play a string</span>
+              </div>
+              <div id="tuner-cents-box" class="tuner-cents-box off-tune" aria-live="polite">Ready — start tuner or tap a reference note</div>
             </div>
-
-            <div id="tuner-cents-box" class="tuner-cents-box off-tune" aria-live="polite">Ready — start tuner or tap a reference note</div>
 
             <div class="play-row">
               <button type="button" id="tuner-start-btn" class="btn btn-ink btn-lg" aria-pressed="false">Start tuner</button>
@@ -73,28 +79,76 @@
 
           <div class="rod-stage">
     <svg id="rod-svg" class="rod-svg" viewBox="0 0 400 360" aria-label="Pitch needle">
-      <!-- Flat / In tune / Sharp markers -->
-      <line x1="200" y1="36" x2="200" y2="62" stroke="#24130A" stroke-width="4"/>
-      <text x="168" y="26" fill="#24130A" font-size="14" font-weight="700" font-family="Instrument Sans, sans-serif">IN TUNE</text>
-      <text x="58" y="96" fill="#4A2410" font-size="14" font-weight="700" font-family="Instrument Sans, sans-serif">FLAT (-50c)</text>
-      <text x="256" y="96" fill="#4A2410" font-size="14" font-weight="700" font-family="Instrument Sans, sans-serif">SHARP (+50c)</text>
+      <defs>
+        <linearGradient id="tplate-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#221E1A"/>
+          <stop offset="14%" stop-color="#2A2520"/>
+          <stop offset="100%" stop-color="#1E1A16"/>
+        </linearGradient>
+        <linearGradient id="tsteel-rod" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#6E6860"/>
+          <stop offset="45%" stop-color="#E3DDD4"/>
+          <stop offset="100%" stop-color="#6E6860"/>
+        </linearGradient>
+        <radialGradient id="tpivot-steel" cx="35%" cy="32%" r="65%">
+          <stop offset="0%" stop-color="#E8E2D9"/>
+          <stop offset="55%" stop-color="#9E978D"/>
+          <stop offset="100%" stop-color="#4A453F"/>
+        </radialGradient>
+        <linearGradient id="tbase-housing" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#35302B"/>
+          <stop offset="100%" stop-color="#1E1B18"/>
+        </linearGradient>
+      </defs>
 
-      <!-- Arc ticks -->
-      <line x1="112" y1="116" x2="124" y2="132" stroke="#24130A" stroke-width="3"/>
-      <line x1="288" y1="116" x2="276" y2="132" stroke="#24130A" stroke-width="3"/>
-      <line x1="154" y1="78" x2="160" y2="96" stroke="#4A2410" stroke-width="2"/>
-      <line x1="246" y1="78" x2="240" y2="96" stroke="#4A2410" stroke-width="2"/>
+      <!-- Recessed engraved cents scale plate -->
+      <rect x="44" y="18" width="312" height="300" rx="12" fill="url(#tplate-grad)" stroke="#0E0C0A" stroke-width="1.5"/>
+      <rect x="45.5" y="19.5" width="309" height="297" rx="11" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="1.5"/>
+      <circle cx="55" cy="29" r="2.2" fill="#5A534B"/>
+      <circle cx="345" cy="29" r="2.2" fill="#5A534B"/>
+      <circle cx="55" cy="307" r="2.2" fill="#5A534B"/>
+      <circle cx="345" cy="307" r="2.2" fill="#5A534B"/>
 
-      <!-- Swinging pitch needle (same rod signature) -->
+      <!-- Cents arc & labels -->
+      <path d="M 65 104 A 256 256 0 0 1 335 104" fill="none" stroke="#8F857A" stroke-width="1" opacity="0.35"/>
+      <line x1="74.9" y1="119.9" x2="63.3" y2="101.2" stroke="#D9CFC2" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="81.5" y1="104.4" x2="75.7" y2="93.9" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="93.7" y1="98.1" x2="88.5" y2="87.3" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="106.3" y1="92.6" x2="101.7" y2="81.5" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="119.1" y1="87.7" x2="115.2" y2="76.4" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="134.9" y1="93.1" x2="128.9" y2="72.0" stroke="#D9CFC2" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="145.5" y1="80.1" x2="142.8" y2="68.4" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="159.0" y1="77.4" x2="157.0" y2="65.6" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="172.6" y1="75.5" x2="171.2" y2="63.6" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="186.3" y1="74.4" x2="185.6" y2="62.4" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="200.0" y1="84.0" x2="200.0" y2="62.0" stroke="#4CC38A" stroke-width="2.5" stroke-linecap="round"/>
+      <line x1="213.7" y1="74.4" x2="214.4" y2="62.4" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="227.4" y1="75.5" x2="228.8" y2="63.6" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="241.0" y1="77.4" x2="243.0" y2="65.6" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="254.5" y1="80.1" x2="257.2" y2="68.4" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="265.1" y1="93.1" x2="271.1" y2="72.0" stroke="#D9CFC2" stroke-width="1.8" stroke-linecap="round"/>
+      <line x1="280.9" y1="87.7" x2="284.8" y2="76.4" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="293.7" y1="92.6" x2="298.3" y2="81.5" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="306.3" y1="98.1" x2="311.5" y2="87.3" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="318.5" y1="104.4" x2="324.3" y2="93.9" stroke="#8F857A" stroke-width="1" stroke-linecap="round"/>
+      <line x1="325.1" y1="119.9" x2="336.7" y2="101.2" stroke="#D9CFC2" stroke-width="1.8" stroke-linecap="round"/>
+      <circle class="tuner-centre-led" cx="200" cy="48" r="5"/>
+      <text x="200" y="36" text-anchor="middle" fill="#D9CFC2" font-size="11.5" font-weight="700" font-family="Instrument Sans, sans-serif">IN TUNE</text>
+      <text x="58" y="54" text-anchor="start" fill="#F2B84B" font-size="11.5" font-weight="700" font-family="Instrument Sans, sans-serif">FLAT −50c</text>
+      <text x="342" y="54" text-anchor="end" fill="#F08A5D" font-size="11.5" font-weight="700" font-family="Instrument Sans, sans-serif">SHARP +50c</text>
+
+      <!-- Tapered steel pitch needle with tangerine tip -->
       <g id="rod-arm" class="rod-arm" transform="rotate(0 200 320)">
-        <line x1="200" y1="320" x2="200" y2="48" stroke="#24130A" stroke-width="8" stroke-linecap="square"/>
-        <polygon points="184,96 216,96 222,126 178,126" fill="#24130A"/>
-        <rect x="190" y="108" width="20" height="5" fill="#FFC285"/>
+        <polygon points="196.5,320 203.5,320 202,68 198,68" fill="url(#tsteel-rod)"/>
+        <polygon points="198,96 202,96 201.5,64 198.5,64" fill="#F58220"/>
+        <circle cx="200" cy="64" r="3" fill="#FFB25C"/>
       </g>
 
-      <rect x="120" y="328" width="160" height="10" fill="#24130A"/>
-      <circle cx="200" cy="320" r="14" fill="#24130A"/>
-      <circle cx="200" cy="320" r="5" fill="#FFC285"/>
+      <!-- Escapement base & pivot -->
+      <path d="M 136 318 L 264 318 L 274 338 L 126 338 Z" fill="url(#tbase-housing)" stroke="#0E0C0A" stroke-width="1.5"/>
+      <rect x="116" y="338" width="168" height="7" rx="3" fill="#100E0C" stroke="#3D3731" stroke-width="1"/>
+      <circle cx="200" cy="320" r="11" fill="url(#tpivot-steel)" stroke="#0E0C0A" stroke-width="1.5"/>
+      <line x1="193" y1="317" x2="207" y2="323" stroke="#2A2520" stroke-width="2" stroke-linecap="round"/>
     </svg>
     <p class="rod-caption">Centre means in tune · left is flat · right is sharp</p>
   </div>
@@ -102,7 +156,7 @@
       </div>
     </section>
 
-    <section class="surface-white settings-bar" aria-label="Reference notes and calibration">
+    <section class="settings-bar" aria-label="Reference notes and calibration">
       <div class="container">
         <div id="tuner-mic-status" class="inline-status" aria-live="polite" hidden></div>
 
@@ -126,19 +180,26 @@
     </section>
 
     
-      <section class="surface-white section-band">
+      <section class="section-band">
         <div class="container prose">
           <h2>High G vs. Low G on soprano, concert, and tenor ukuleles</h2>
           <p>Standard re-entrant tuning puts the 4th string (<strong>G4, 392.0 Hz</strong>) higher than the 3rd string (<strong>C4, 261.6 Hz</strong>). If your ukulele has a wound low-G 4th string, switch the Tuning menu to <strong>Low G (G3, 196.0 Hz)</strong> so the reference note matches your string gauge.</p>
           <p>Nylon and fluorocarbon strings stretch quickly when new — recheck all four strings twice after putting on a fresh set.</p>
           <div class="related-links">
-            <a class="btn" href="/guitar-tuner">Guitar tuner</a>
-            <a class="btn" href="/chromatic-tuner">Chromatic tuner</a>
-            <a class="btn" href="/">Online metronome</a>
+            <a class="btn" href="/guitar-tuner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Guitar tuner</a>
+            <a class="btn" href="/chromatic-tuner"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Chromatic tuner</a>
+            <a class="btn" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Online metronome</a>
           </div>
         </div>
       </section>
-  </div></main>
+  </div><section class="section-band" aria-label="Frequently asked questions">
+    <div class="container prose">
+      <h2>Quick answers</h2>
+      <dl class="faq-list">
+        <div class="faq-item"><dt>What are standard High G ukulele frequencies?</dt><dd>Standard re-entrant High G tuning is G4 (392.0 Hz), C4 (261.6 Hz), E4 (329.6 Hz), and A4 (440.0 Hz). Low G and Baritone presets are also built in.</dd></div>
+      </dl>
+    </div>
+  </section></main>
 
   <footer class="site-footer">
     <div class="container">

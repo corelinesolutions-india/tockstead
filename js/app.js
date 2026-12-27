@@ -72,6 +72,7 @@ function initMetronome() {
     playLabel: document.getElementById("play-label"),
     playStatus: document.getElementById("play-status"),
     rodSvg: document.getElementById("rod-svg"),
+    rodSvg: document.getElementById("rod-svg"),
     rodArm: document.getElementById("rod-arm"),
     weightGroup: document.getElementById("weight-handle"),
     beatFloor: document.getElementById("beat-floor"),
@@ -615,6 +616,31 @@ function initMetronome() {
     }
   });
 
+  // Two-way sync between accessible <select> and machined segmented keys
+  function syncSegGroup(selectEl) {
+    if (!selectEl || !selectEl.id) return;
+    const group = document.querySelector(`.seg-group[data-for="${selectEl.id}"]`);
+    if (!group) return;
+    group.querySelectorAll(".seg-key").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.value === selectEl.value));
+    });
+  }
+
+  document.querySelectorAll(".seg-group[data-for]").forEach((group) => {
+    const sel = document.getElementById(group.dataset.for);
+    if (!sel) return;
+    group.querySelectorAll(".seg-key").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (sel.value !== btn.dataset.value) {
+          sel.value = btn.dataset.value;
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+        syncSegGroup(sel);
+      });
+    });
+    sel.addEventListener("change", () => syncSegGroup(sel));
+  });
+
   // Settings bindings
   if (els.metreSelect) {
     els.metreSelect.value = cfg.metre;
@@ -624,7 +650,7 @@ function initMetronome() {
       const m = getMetre(cfg.metre);
       if (m.compound && cfg.subdivision === "none") {
         cfg.subdivision = "triplet";
-        if (els.subSelect) els.subSelect.value = "triplet";
+        if (els.subSelect) { els.subSelect.value = "triplet"; syncSegGroup(els.subSelect); }
       }
       renderBeats();
       if (isPlaying && engineState) {
@@ -639,6 +665,7 @@ function initMetronome() {
 
   if (els.subSelect) {
     els.subSelect.value = cfg.subdivision;
+    syncSegGroup(els.subSelect);
     els.subSelect.addEventListener("change", () => {
       cfg.subdivision = els.subSelect.value;
       if (engineState) engineState.subdivision = cfg.subdivision;
@@ -656,6 +683,7 @@ function initMetronome() {
 
   if (els.soundSelect) {
     els.soundSelect.value = cfg.sound;
+    syncSegGroup(els.soundSelect);
     els.soundSelect.addEventListener("change", () => {
       cfg.sound = els.soundSelect.value;
       persistLast();
@@ -803,7 +831,7 @@ function initMetronome() {
     cfg.subdivision = song.subdivision || "none";
     cfg.levels = Array.isArray(song.levels) ? [...song.levels] : defaultBeatLevels(cfg.metre);
     if (els.metreSelect) els.metreSelect.value = cfg.metre;
-    if (els.subSelect) els.subSelect.value = cfg.subdivision;
+    if (els.subSelect) { els.subSelect.value = cfg.subdivision; syncSegGroup(els.subSelect); }
     setBpm(song.bpm);
     renderBeats();
     renderSongs();
@@ -823,7 +851,7 @@ function initMetronome() {
     if (!els.songsList) return;
     els.songsList.innerHTML = "";
     if (store.songs.length === 0) {
-      els.songsList.innerHTML = `<p>No saved songs yet. Set a tempo above and press <strong>Save as a song</strong>.</p>`;
+      els.songsList.innerHTML = `<div class="well songs-empty"><p>Save a song to build a set list.</p></div>`;
       return;
     }
     store.songs.forEach((song, idx) => {
@@ -832,7 +860,7 @@ function initMetronome() {
       card.innerHTML = `
         <div class="song-head">
           <h3 class="song-title">${escapeHtml(song.title)}</h3>
-          <strong>${song.bpm} BPM</strong>
+          <strong class="song-bpm">${song.bpm} <span>BPM</span></strong>
         </div>
         <p class="song-meta">${escapeHtml(song.metre || "4/4")} · ${escapeHtml(song.subdivision || "none")} · ${song.minutes || 0} min · top ${song.topBpm || song.bpm} BPM</p>
         <div class="song-actions">
@@ -1091,6 +1119,7 @@ function initTuner() {
     els.tuningSelect.addEventListener("change", () => {
       tuningKey = els.tuningSelect.value;
       renderStrings();
+      if (!referenceShowing && !listening) resetIdleReadout();
     });
   }
 
@@ -1129,15 +1158,27 @@ function initTuner() {
     if (referenceTimer) { clearTimeout(referenceTimer); referenceTimer = null; }
   }
 
+  function firstStringLabel() {
+    const def = (TUNINGS[instrument] && TUNINGS[instrument][tuningKey]) || TUNINGS.guitar.standard;
+    const midi = def.notes[0] || 40;
+    const info = freqToNoteInfo(midiToFreq(midi, a4), a4, "C");
+    return info.label;
+  }
+
   function resetIdleReadout() {
     referenceShowing = false;
-    if (els.noteDisplay) els.noteDisplay.textContent = "--";
+    if (els.noteDisplay) {
+      els.noteDisplay.textContent = firstStringLabel();
+      els.noteDisplay.classList.add("is-ghost");
+      els.noteDisplay.classList.remove("is-in-tune");
+    }
     if (els.hzDisplay) els.hzDisplay.textContent = listening ? "Listening" : "Play a string";
     if (els.centsBox) {
       els.centsBox.textContent = listening ? "Listening — play a note" : "Ready — start tuner or tap a reference note";
       els.centsBox.className = "tuner-cents-box off-tune";
     }
     if (els.rodArm) els.rodArm.setAttribute("transform", "rotate(0 200 320)");
+    if (els.rodSvg) els.rodSvg.classList.remove("is-in-tune");
   }
 
   function handBackToMic() {
@@ -1154,13 +1195,17 @@ function initTuner() {
   function showReferenceReadout(info, freq, sustain) {
     clearReferenceTimer();
     referenceShowing = true;
-    if (els.noteDisplay) els.noteDisplay.textContent = info.label;
+    if (els.noteDisplay) {
+      els.noteDisplay.textContent = info.label;
+      els.noteDisplay.classList.remove("is-ghost", "is-in-tune");
+    }
     if (els.hzDisplay) els.hzDisplay.textContent = freq.toFixed(1) + " Hz";
     if (els.centsBox) {
       els.centsBox.textContent = "Reference tone " + info.label + " — " + freq.toFixed(1) + " Hz";
-      els.centsBox.className = "tuner-cents-box off-tune";
+      els.centsBox.className = "tuner-cents-box is-ref";
     }
     if (els.rodArm) els.rodArm.setAttribute("transform", "rotate(0 200 320)");
+    if (els.rodSvg) els.rodSvg.classList.remove("is-in-tune");
     if (listening && !sustain) {
       referenceTimer = setTimeout(handBackToMic, 2900);
     }
@@ -1184,7 +1229,10 @@ function initTuner() {
 
   function updatePitchUI(info) {
     if (!info) return;
-    if (els.noteDisplay) els.noteDisplay.textContent = info.label;
+    if (els.noteDisplay) {
+      els.noteDisplay.textContent = info.label;
+      els.noteDisplay.classList.remove("is-ghost");
+    }
     if (els.hzDisplay) els.hzDisplay.textContent = `${info.freq.toFixed(1)} Hz`;
 
     // Smooth needle angle: -50 cents = -32 deg, 0 = 0 deg, +50 cents = +32 deg
@@ -1197,16 +1245,19 @@ function initTuner() {
       const deg = (clampedCents / 50) * 32;
       els.rodArm.setAttribute("transform", `rotate(${deg.toFixed(2)} 200 320)`);
     }
+    const inTune = Math.abs(rounded) <= 3;
+    if (els.noteDisplay) els.noteDisplay.classList.toggle("is-in-tune", inTune);
+    if (els.rodSvg) els.rodSvg.classList.toggle("is-in-tune", inTune);
     if (els.centsBox) {
-      if (Math.abs(rounded) <= 3) {
+      if (inTune) {
         els.centsBox.textContent = "In tune";
         els.centsBox.className = "tuner-cents-box in-tune";
       } else if (rounded < 0) {
         els.centsBox.textContent = `${Math.abs(rounded)} cents flat`;
-        els.centsBox.className = "tuner-cents-box off-tune";
+        els.centsBox.className = "tuner-cents-box is-flat";
       } else {
         els.centsBox.textContent = `${rounded} cents sharp`;
-        els.centsBox.className = "tuner-cents-box off-tune";
+        els.centsBox.className = "tuner-cents-box is-sharp";
       }
     }
   }
@@ -1303,6 +1354,7 @@ function initTuner() {
   window.addEventListener("beforeunload", stopMic);
 
   renderStrings();
+  resetIdleReadout();
 }
 
 function escapeHtml(s) {

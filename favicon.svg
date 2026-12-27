@@ -1,8 +1,30 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#F58220"/>
-  <line x1="32" y1="54" x2="46" y2="10" stroke="#24130A" stroke-width="5" stroke-linecap="square"/>
-  <polygon points="31,20 49,26 46,37 26,31" fill="#24130A"/>
-  <rect x="33" y="26" width="10" height="3" transform="rotate(18 38 27.5)" fill="#FFC285"/>
-  <circle cx="32" cy="53" r="6" fill="#24130A"/>
-  <rect x="10" y="54" width="44" height="5" fill="#24130A"/>
+  <defs>
+    <linearGradient id="fg-rod" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6E6860"/>
+      <stop offset="50%" stop-color="#E3DDD4"/>
+      <stop offset="100%" stop-color="#6E6860"/>
+    </linearGradient>
+    <linearGradient id="fg-brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8C98A"/>
+      <stop offset="55%" stop-color="#C9A15B"/>
+      <stop offset="100%" stop-color="#8A6A32"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="12" fill="#1B1916"/>
+  <rect x="14" y="8" width="36" height="44" rx="5" fill="#2A2520" stroke="#3D3731" stroke-width="1.5"/>
+  <line x1="20" y1="18" x2="25" y2="18" stroke="#8F857A" stroke-width="1.5"/>
+  <line x1="20" y1="28" x2="26" y2="28" stroke="#D9CFC2" stroke-width="1.5"/>
+  <line x1="20" y1="38" x2="25" y2="38" stroke="#8F857A" stroke-width="1.5"/>
+  <line x1="39" y1="18" x2="44" y2="18" stroke="#8F857A" stroke-width="1.5"/>
+  <line x1="38" y1="28" x2="44" y2="28" stroke="#D9CFC2" stroke-width="1.5"/>
+  <line x1="39" y1="38" x2="44" y2="38" stroke="#8F857A" stroke-width="1.5"/>
+  <g transform="rotate(14 32 50)">
+    <polygon points="29.5,50 34.5,50 33.5,11 30.5,11" fill="url(#fg-rod)"/>
+    <polygon points="23,21 41,21 43,35 21,35" fill="url(#fg-brass)" stroke="#1B1916" stroke-width="1.2"/>
+    <line x1="23" y1="28" x2="41" y2="28" stroke="#1B1916" stroke-width="2"/>
+  </g>
+  <rect x="12" y="51" width="40" height="5" rx="2.5" fill="#312C27" stroke="#0E0C0A" stroke-width="1"/>
+  <circle cx="32" cy="50" r="6" fill="#F58220" stroke="#0E0C0A" stroke-width="1.5"/>
+  <circle cx="32" cy="50" r="2" fill="#1B1916"/>
 </svg>
