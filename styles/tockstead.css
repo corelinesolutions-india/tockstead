@@ -1146,3 +1146,12 @@ button, input, select {
 .hero-404 { padding-block: 56px; border-bottom: 3px solid var(--ink); }
 .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .preset-row { display: flex; gap: 6px; }
+
+/* Metronome rod: the whole rod area is a drag surface for the tempo weight */
+.rod-svg.rod-draggable {
+  cursor: ns-resize;
+  touch-action: none;
+}
+.rod-svg.rod-draggable .weight-handle rect[fill="transparent"] {
+  pointer-events: all;
+}

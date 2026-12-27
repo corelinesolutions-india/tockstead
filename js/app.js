@@ -533,17 +533,24 @@ function initMetronome() {
       return weightPosToBpm(pos);
     }
 
-    els.weightGroup.addEventListener("pointerdown", (e) => {
+    // Pointer down anywhere on the metronome rod (weight, rod, or track) grabs the weight and slides it.
+    const dragSurface = els.rodSvg;
+    dragSurface.classList.add("rod-draggable");
+    dragSurface.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       dragging = true;
-      els.weightGroup.setPointerCapture(e.pointerId);
+      try { dragSurface.setPointerCapture(e.pointerId); } catch {}
       setBpm(pointerToBpm(e.clientY));
+      e.preventDefault();
     });
-    els.weightGroup.addEventListener("pointermove", (e) => {
+    dragSurface.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       setBpm(pointerToBpm(e.clientY));
     });
-    els.weightGroup.addEventListener("pointerup", () => { dragging = false; });
-    els.weightGroup.addEventListener("pointercancel", () => { dragging = false; });
+    const endDrag = () => { dragging = false; };
+    dragSurface.addEventListener("pointerup", endDrag);
+    dragSurface.addEventListener("pointercancel", endDrag);
+    dragSurface.addEventListener("lostpointercapture", endDrag);
 
     // Up Arrow always raises BPM even though weight moves down
     els.weightGroup.addEventListener("keydown", (e) => {
@@ -935,7 +942,9 @@ function initMetronome() {
   if (els.wavDownloadBtn) {
     els.wavDownloadBtn.addEventListener("click", () => {
       const bars = Math.max(1, Math.min(256, Number(els.wavBars && els.wavBars.value) || 8));
-      const countInBars = Math.max(0, Math.min(4, Number(els.wavCountIn && els.wavCountIn.value) || 1));
+      const rawCountIn = els.wavCountIn ? els.wavCountIn.value.trim() : "";
+      const nCountIn = rawCountIn === "" ? 1 : Number(rawCountIn);
+      const countInBars = Math.max(0, Math.min(4, Number.isFinite(nCountIn) ? nCountIn : 1));
       const wav = renderClickTrackWav({
         bpm: cfg.bpm,
         metre: cfg.metre,
@@ -1103,14 +1112,64 @@ function initTuner() {
         const fifth = Boolean(els.droneFifthCheck && els.droneFifthCheck.checked);
         tonePlayer.play(freq, { duration: 2.8, sustain, fifth });
         if (els.stopToneBtn) els.stopToneBtn.hidden = false;
+        showReferenceReadout(info, freq, sustain);
       });
       els.stringsWrap.appendChild(btn);
     });
   }
 
+  // Reference tone readout: show the tapped note + Hz in the big display.
+  // While the mic is listening, hand the display back to the live reading when the tone ends.
+  let referenceTimer = null;
+  let lastMicInfo = null;
+  let lastMicAt = 0;
+  let referenceShowing = false;
+
+  function clearReferenceTimer() {
+    if (referenceTimer) { clearTimeout(referenceTimer); referenceTimer = null; }
+  }
+
+  function resetIdleReadout() {
+    referenceShowing = false;
+    if (els.noteDisplay) els.noteDisplay.textContent = "--";
+    if (els.hzDisplay) els.hzDisplay.textContent = listening ? "Listening" : "Play a string";
+    if (els.centsBox) {
+      els.centsBox.textContent = listening ? "Listening — play a note" : "Ready — start tuner or tap a reference note";
+      els.centsBox.className = "tuner-cents-box off-tune";
+    }
+    if (els.rodArm) els.rodArm.setAttribute("transform", "rotate(0 200 320)");
+  }
+
+  function handBackToMic() {
+    clearReferenceTimer();
+    if (!referenceShowing) return;
+    if (listening && lastMicInfo && performance.now() - lastMicAt < 1500) {
+      referenceShowing = false;
+      updatePitchUI(lastMicInfo);
+    } else {
+      resetIdleReadout();
+    }
+  }
+
+  function showReferenceReadout(info, freq, sustain) {
+    clearReferenceTimer();
+    referenceShowing = true;
+    if (els.noteDisplay) els.noteDisplay.textContent = info.label;
+    if (els.hzDisplay) els.hzDisplay.textContent = freq.toFixed(1) + " Hz";
+    if (els.centsBox) {
+      els.centsBox.textContent = "Reference tone " + info.label + " — " + freq.toFixed(1) + " Hz";
+      els.centsBox.className = "tuner-cents-box off-tune";
+    }
+    if (els.rodArm) els.rodArm.setAttribute("transform", "rotate(0 200 320)");
+    if (listening && !sustain) {
+      referenceTimer = setTimeout(handBackToMic, 2900);
+    }
+  }
+
   if (els.stopToneBtn) {
     els.stopToneBtn.addEventListener("click", () => {
       tonePlayer.stop();
+      handBackToMic();
       els.stringsWrap && els.stringsWrap.querySelectorAll(".string-btn").forEach(b => b.classList.remove("is-playing"));
       els.stopToneBtn.hidden = true;
     });
@@ -1168,6 +1227,11 @@ function initTuner() {
       const sorted = [...recentFreqs].sort((a, b) => a - b);
       const medianFreq = sorted[Math.floor(sorted.length / 2)];
       const info = freqToNoteInfo(medianFreq, a4, transposeKey);
+      lastMicInfo = info;
+      lastMicAt = performance.now();
+      // Live mic reading takes over from a reference tone as soon as a pitch is heard.
+      clearReferenceTimer();
+      referenceShowing = false;
       updatePitchUI(info);
     }
     rafId = requestAnimationFrame(analyseLoop);
@@ -1175,6 +1239,7 @@ function initTuner() {
 
   function stopMic() {
     listening = false;
+    clearReferenceTimer();
     if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     if (micStream) {
       micStream.getTracks().forEach(t => t.stop());
