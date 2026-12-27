@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Speed Trainer Metronome — Gradual Tempo Builder | Tockstead</title>
+  <meta name="description" content="Automatically step up BPM by 1 to 20 beats every 1 to 32 bars, with a live countdown to the next tempo jump.">
+  <meta name="google-site-verification" content="tOJptyvaE9GlFDanRX7YAf15_Y9Ti-y9KfUM5iKymT0">
+  <meta name="theme-color" content="#F58220">
+  <link rel="canonical" href="https://tockstead.vercel.app/speed-trainer">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/fonts/unbounded.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles/tockstead.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Tockstead">
+  <meta property="og:title" content="Speed Trainer Metronome — Gradual Tempo Builder | Tockstead">
+  <meta property="og:description" content="Automatically step up BPM by 1 to 20 beats every 1 to 32 bars, with a live countdown to the next tempo jump.">
+  <meta property="og:url" content="https://tockstead.vercel.app/speed-trainer">
+  <meta property="og:image" content="https://tockstead.vercel.app/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Speed Trainer Metronome — Gradual Tempo Builder | Tockstead">
+  <meta name="twitter:description" content="Automatically step up BPM by 1 to 20 beats every 1 to 32 bars, with a live countdown to the next tempo jump.">
+  <meta name="twitter:image" content="https://tockstead.vercel.app/og.jpg">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Tockstead Speed Trainer Metronome","url":"https://tockstead.vercel.app/speed-trainer","applicationCategory":"MusicApplication","operatingSystem":"Any"}</script>
+</head>
+<body data-page="speed-trainer" data-bpm="72" data-metre="4/4" data-subdivision="none">
+  <a class="skip-link" href="#main">Skip to tool</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/"><svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+    <rect width="64" height="64" fill="#24130A"/>
+    <line x1="32" y1="54" x2="46" y2="10" stroke="#F58220" stroke-width="5" stroke-linecap="square"/>
+    <polygon points="31,20 49,26 46,37 26,31" fill="#FFC285"/>
+    <circle cx="32" cy="53" r="6" fill="#F58220"/>
+  </svg><span>Tockstead</span></a>
+      <nav class="nav-desktop" aria-label="Primary"><a href="/">Metronome</a><a href="/guitar-tuner">Tuner</a><a href="/speed-trainer" aria-current="page">Practice</a><a href="/#songs">My songs</a></nav>
+      <button type="button" id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav">Menu</button>
+    </div>
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation">
+      <a href="/">Metronome</a><a href="/guitar-tuner">Tuner</a><a href="/speed-trainer">Practice</a><a href="/#songs">My songs</a>
+    </nav>
+  </header>
+
+  <main id="main">
+  <div id="metronome-app">
+    <section class="tool-stage" aria-label="Metronome">
+      <div class="container">
+        <div class="stage-grid">
+          <div class="stage-left">
+            <h1 class="page-title">Speed trainer metronome</h1>
+            <p class="page-sub">Build tempo step by step without taking your hands off the instrument.</p>
+
+            <div class="tempo-row">
+              <button type="button" id="tempo-btn" class="tempo-btn" aria-label="Tempo in beats per minute, click to type a number">72</button>
+              <input type="number" id="tempo-input" class="tempo-input" min="20" max="300" inputmode="numeric" aria-label="Type tempo from 20 to 300 BPM" hidden>
+              <div class="tempo-unit-col">
+                <span class="tempo-unit">BPM</span>
+                <span id="tempo-marking" class="tempo-marking">Allegro</span>
+              </div>
+            </div>
+
+            <div class="tempo-controls">
+              <button type="button" id="bpm-dec" class="btn btn-step" aria-label="Decrease tempo by 1 BPM">−</button>
+              <button type="button" id="bpm-inc" class="btn btn-step" aria-label="Increase tempo by 1 BPM">+</button>
+              <button type="button" id="tap-btn" class="btn">Tap tempo</button>
+            </div>
+
+            
+
+            <div class="play-row">
+              <button type="button" id="play-btn" class="play-btn" aria-pressed="false">
+                <span id="play-label">Play</span>
+              </button>
+              <span class="play-hint">Space bar · Up/Down arrows · T to tap</span>
+              <span id="play-status" class="live-status-pill" aria-live="polite" hidden></span>
+            </div>
+          </div>
+
+          <div class="rod-stage">
+    <svg id="rod-svg" class="rod-svg" viewBox="0 0 400 360" aria-label="Metronome pendulum and sliding tempo weight">
+      <!-- Fixed tempo scale marks on tangerine field -->
+      <line x1="200" y1="42" x2="200" y2="320" stroke="#4A2410" stroke-width="2" stroke-dasharray="4 6" opacity="0.5"/>
+      <text x="272" y="64" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">20 Grave</text>
+      <text x="272" y="118" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">60 Larghetto</text>
+      <text x="272" y="176" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">120 Allegro</text>
+      <text x="272" y="232" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">200 Presto</text>
+      <text x="272" y="274" fill="#4A2410" font-size="13" font-weight="600" font-family="Instrument Sans, sans-serif">300</text>
+
+      <!-- Swinging rod arm -->
+      <g id="rod-arm" class="rod-arm" transform="rotate(0 200 320)">
+        <line x1="200" y1="320" x2="200" y2="30" stroke="#24130A" stroke-width="8" stroke-linecap="square"/>
+        <!-- Draggable trapezoidal weight with 44px+ hit target -->
+        <g id="weight-handle" class="weight-handle" transform="translate(200, 170)"
+           role="slider" tabindex="0" aria-label="Tempo weight slider"
+           aria-orientation="vertical" aria-valuemin="20" aria-valuemax="300"
+           aria-valuenow="72" aria-valuetext="72 beats per minute">
+          <rect x="-44" y="-24" width="88" height="48" fill="transparent"/>
+          <polygon points="-24,-18 24,-18 32,18 -32,18" fill="#24130A"/>
+          <rect x="-14" y="-3" width="28" height="6" fill="#FFC285"/>
+        </g>
+      </g>
+
+      <!-- Base & Pivot -->
+      <rect x="120" y="328" width="160" height="10" fill="#24130A"/>
+      <circle cx="200" cy="320" r="14" fill="#24130A"/>
+      <circle cx="200" cy="320" r="5" fill="#FFC285"/>
+    </svg>
+    <p class="rod-caption">Drag weight up for slower, down for faster</p>
+  </div>
+        </div>
+      </div>
+
+      <!-- Full-width Beat Floor -->
+      <div class="beat-floor-wrap">
+        <div id="beat-floor" class="beat-floor" aria-label="Beat accents"></div>
+        <div id="beat-floor-bottom" class="beat-floor beat-floor-secondary" aria-label="Polyrhythm second row" hidden></div>
+      </div>
+    </section>
+
+    <!-- White Settings Surface -->
+    <section class="surface-white settings-bar" aria-label="Metronome settings">
+      <div class="container">
+        <div id="restore-notice" class="inline-status is-ok" hidden>
+          <span>Restored your last practice tempo.</span>
+          <button type="button" id="reset-settings-btn" class="btn btn-white">Reset to 120</button>
+        </div>
+        <div id="share-notice" class="inline-status" aria-live="polite" hidden></div>
+
+        <div class="controls-row">
+          
+          <div class="field">
+            <label for="metre-select">Beats</label>
+            <select id="metre-select">
+              <option value="2/4">2/4</option>
+              <option value="3/4">3/4</option>
+              <option value="4/4" selected>4/4</option>
+              <option value="5/4">5/4</option>
+              <option value="6/8">6/8 (dotted quarter)</option>
+              <option value="7/8">7/8</option>
+              <option value="9/8">9/8 (dotted quarter)</option>
+              <option value="12/8">12/8 (dotted quarter)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="sub-select">Subdivide</label>
+            <select id="sub-select">
+              <option value="none">None</option>
+              <option value="eighth">Eighths</option>
+              <option value="triplet">Triplets</option>
+              <option value="sixteenth">Sixteenths</option>
+            </select>
+          </div>
+          
+          
+          <div class="field">
+            <label for="sound-select">Sound</label>
+            <select id="sound-select">
+              <option value="wood">Wood</option>
+              <option value="click">Click</option>
+              <option value="beep">Beep</option>
+              <option value="low">Low drum</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="vol-range">Volume</label>
+            <input type="range" id="vol-range" min="0" max="100" value="85">
+          </div>
+          <div class="field">
+            <label for="bt-offset-range">Bluetooth sync (<span id="bt-offset-val">0 ms</span>)</label>
+            <input type="range" id="bt-offset-range" min="-300" max="300" step="10" value="0">
+          </div>
+        </div>
+
+        <div class="action-strip">
+          <button type="button" id="speed-toggle" class="btn toggle-btn" aria-expanded="true" aria-controls="speed-panel">Build speed</button>
+          <button type="button" id="drop-toggle" class="btn toggle-btn" aria-expanded="false" aria-controls="drop-panel">Drop bars</button>
+          
+          <button type="button" id="share-btn" class="btn">Copy link</button>
+        </div>
+
+        <!-- Speed Trainer Panel -->
+        <div id="speed-panel" class="method-panel">
+          <h2>Build speed gradually</h2>
+          <div class="controls-row">
+            <div class="field"><label for="speed-start">Start BPM</label><input type="number" id="speed-start" min="20" max="300" value="72"></div>
+            <div class="field"><label for="speed-end">Finish BPM</label><input type="number" id="speed-end" min="20" max="300" value="108"></div>
+            <div class="field"><label for="speed-step">Add BPM</label><input type="number" id="speed-step" min="1" max="20" value="4"></div>
+            <div class="field"><label for="speed-every">Every N bars</label><input type="number" id="speed-every" min="1" max="32" value="4"></div>
+          </div>
+          <p id="speed-next" class="inline-status is-ok" aria-live="polite">Next: 76 in 4 bars</p>
+        </div>
+
+        <!-- Drop Bars Panel -->
+        <div id="drop-panel" class="method-panel" hidden>
+          <h2>Drop bars (internal pulse check)</h2>
+          <div class="controls-row">
+            <div class="field"><label for="drop-play">Play bars</label><input type="number" id="drop-play" min="1" max="16" value="2"></div>
+            <div class="field"><label for="drop-mute">Mute bars</label><input type="number" id="drop-mute" min="1" max="16" value="2"></div>
+            <div class="field">
+              <label for="drop-hide">Visual beats during silence</label>
+              <label class="check-label">
+                <input type="checkbox" id="drop-hide" class="check-box"> Hide beat lights on muted bars
+              </label>
+            </div>
+          </div>
+        </div>
+
+        
+
+        
+      </div>
+    </section>
+
+    
+
+    
+      <section class="surface-white section-band">
+        <div class="container prose">
+          <h2>Structured tempo ramp without tension</h2>
+          <p>Set a comfortable starting speed where every note is clean, choose your target tempo, and pick how many bars to stay at each plateau. Tockstead re-anchors the audio clock on the exact downbeat of each step so there is never a double click or stutter during a tempo jump.</p>
+          <p>Once you reach the finish BPM, the metronome holds steadily at your goal tempo so you can consolidate the passage. Share a teacher assignment link with <strong>Copy link</strong> so students open the exact ramp.</p>
+          <div class="related-links">
+            <a class="btn" href="/silent-bar-metronome">Silent bar metronome</a>
+            <a class="btn" href="/subdivision-metronome">Subdivision metronome</a>
+            <a class="btn" href="/click-track-maker">Click track maker</a>
+          </div>
+        </div>
+      </section>
+  </div></main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <p class="footer-heading">Metronome tools</p>
+          <ul class="footer-list">
+            <li><a href="/">Online metronome</a></li>
+            <li><a href="/subdivision-metronome">Subdivision metronome</a></li>
+            <li><a href="/speed-trainer">Speed trainer</a></li>
+            <li><a href="/silent-bar-metronome">Silent bar metronome</a></li>
+            <li><a href="/polyrhythm-metronome">Polyrhythm metronome</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Tempo &amp; audio</p>
+          <ul class="footer-list">
+            <li><a href="/tap-tempo">Tap tempo</a></li>
+            <li><a href="/tempo-markings">Tempo markings chart</a></li>
+            <li><a href="/click-track-maker">Click track maker (WAV)</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Tuners</p>
+          <ul class="footer-list">
+            <li><a href="/guitar-tuner">Guitar tuner</a></li>
+            <li><a href="/ukulele-tuner">Ukulele tuner</a></li>
+            <li><a href="/violin-tuner">Violin tuner</a></li>
+            <li><a href="/bass-tuner">Bass tuner</a></li>
+            <li><a href="/chromatic-tuner">Chromatic tuner &amp; drone</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="footer-heading">Tockstead</p>
+          <ul class="footer-list">
+            <li><a href="/about">About &amp; timing accuracy</a></li>
+            <li><a href="/privacy">Privacy policy</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Tockstead — free browser metronome and instrument tuner. Works offline after your first visit.</span>
+        <span>Zero sign-up · Audio never leaves your device.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

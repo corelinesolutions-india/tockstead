@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tockstead.vercel.app/sitemap.xml
